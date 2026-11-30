@@ -8,7 +8,7 @@ const orange = '#ef5b2a'
 const dark = '#242624'
 const blue = '#135be8'
 
-function Scout({ active, onActivate }: { active: boolean; onActivate: () => void }) {
+function Scout({ active, onActivate, reducedMotion }: { active: boolean; onActivate: () => void; reducedMotion: boolean }) {
   const rig = useRef<THREE.Group>(null)
   const head = useRef<THREE.Group>(null)
   const lens = useRef<THREE.Mesh>(null)
@@ -20,7 +20,7 @@ function Scout({ active, onActivate }: { active: boolean; onActivate: () => void
     rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, state.pointer.x * .22, 3, delta)
     head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, state.pointer.x * .38, 4, delta)
     head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, -state.pointer.y * .16, 4, delta)
-    lens.current.scale.setScalar(1 + Math.sin(t * 2.4) * .025)
+    lens.current.scale.setScalar(reducedMotion ? 1 : 1 + Math.sin(t * 2.4) * .025)
     const lensMaterial = lens.current.material as THREE.MeshPhysicalMaterial
     lensMaterial.emissiveIntensity = THREE.MathUtils.damp(lensMaterial.emissiveIntensity, active ? 1.7 : .18, 7, delta)
     if (rightArm.current) {
@@ -30,7 +30,7 @@ function Scout({ active, onActivate }: { active: boolean; onActivate: () => void
     }
   })
 
-  return <Float speed={1.25} rotationIntensity={0.08} floatIntensity={0.16}>
+  return <Float speed={reducedMotion ? 0 : 1.25} rotationIntensity={reducedMotion ? 0 : .08} floatIntensity={reducedMotion ? 0 : .16}>
     <group
       ref={rig}
       position={[0, -.15, 0]}
@@ -77,7 +77,7 @@ function Scout({ active, onActivate }: { active: boolean; onActivate: () => void
   </Float>
 }
 
-export function ScoutScene() {
+export function ScoutScene({ reducedMotion = false }: { reducedMotion?: boolean }) {
   const [active, setActive] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const activate = () => {
@@ -91,7 +91,7 @@ export function ScoutScene() {
       <ambientLight intensity={1.8} />
       <directionalLight position={[-3, 5, 5]} intensity={3.2} color="#fff4dc" />
       <directionalLight position={[4, 1, 2]} intensity={2.2} color={blue} />
-      <Scout active={active} onActivate={activate} />
+      <Scout active={active} onActivate={activate} reducedMotion={reducedMotion} />
       <ContactShadows position={[0, -2.33, 0]} opacity={.32} scale={5} blur={2.6} far={4} />
       <OrbitControls makeDefault enablePan={false} enableZoom={false} minPolarAngle={Math.PI * .36} maxPolarAngle={Math.PI * .64} minAzimuthAngle={-Math.PI * .42} maxAzimuthAngle={Math.PI * .42} rotateSpeed={.65} />
     </Canvas>

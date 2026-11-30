@@ -25,7 +25,7 @@ export function Home() {
       </div>
       <motion.div className="hero-visual" initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .2, duration: .9 }}>
         <div className="visual-label"><span>LIVE SUBJECT</span><b>CV–READY</b></div>
-        {reduced ? <img className="scout-fallback" src="/scout-01.png" alt="Scout-01, a mechanical computer vision field robot" /> : <Suspense fallback={<img className="scout-fallback" src="/scout-01.png" alt="Scout-01, a mechanical computer vision field robot" />}><ScoutScene /></Suspense>}
+        <Suspense fallback={<img className="scout-fallback" src="/scout-01.png" alt="Scout-01, a mechanical computer vision field robot" />}><ScoutScene reducedMotion={Boolean(reduced)} /></Suspense>
         <div className="axis x">X / 04.22</div><div className="axis y">Y / 17.08</div>
       </motion.div>
     </section>
