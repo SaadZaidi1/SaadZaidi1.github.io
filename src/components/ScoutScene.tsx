@@ -1,103 +1,100 @@
 import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Float, OrbitControls, RoundedBox } from '@react-three/drei'
-import { useRef, useState } from 'react'
+import { ContactShadows, OrbitControls, RoundedBox } from '@react-three/drei'
+import { useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 
-const bone = '#ded6c8'
+const bone = '#d8d0c2'
+const graphite = '#1d211f'
 const orange = '#ef5b2a'
-const dark = '#242624'
-const blue = '#135be8'
+const cobalt = '#145be7'
 
-function Scout({ active, onActivate, reducedMotion }: { active: boolean; onActivate: () => void; reducedMotion: boolean }) {
-  const rig = useRef<THREE.Group>(null)
-  const head = useRef<THREE.Group>(null)
-  const lens = useRef<THREE.Mesh>(null)
-  const rightArm = useRef<THREE.Group>(null)
+const modules = [
+  { name: 'INTERFACE', color: bone, accent: orange },
+  { name: 'API', color: '#bfc5c1', accent: cobalt },
+  { name: 'MODEL', color: orange, accent: graphite },
+  { name: 'QUEUE', color: '#d8d0c2', accent: orange },
+  { name: 'DATA', color: graphite, accent: cobalt },
+  { name: 'OBSERVE', color: cobalt, accent: bone },
+]
 
-  useFrame((state, delta) => {
-    if (!rig.current || !head.current || !lens.current) return
-    const t = state.clock.elapsedTime
-    rig.current.rotation.y = THREE.MathUtils.damp(rig.current.rotation.y, state.pointer.x * .22, 3, delta)
-    head.current.rotation.y = THREE.MathUtils.damp(head.current.rotation.y, state.pointer.x * .38, 4, delta)
-    head.current.rotation.x = THREE.MathUtils.damp(head.current.rotation.x, -state.pointer.y * .16, 4, delta)
-    lens.current.scale.setScalar(reducedMotion ? 1 : 1 + Math.sin(t * 2.4) * .025)
-    const lensMaterial = lens.current.material as THREE.MeshPhysicalMaterial
-    lensMaterial.emissiveIntensity = THREE.MathUtils.damp(lensMaterial.emissiveIntensity, active ? 1.7 : .18, 7, delta)
-    if (rightArm.current) {
-      const resting = -.18
-      const scanning = -1.15 + Math.sin(t * 9) * .13
-      rightArm.current.rotation.z = THREE.MathUtils.damp(rightArm.current.rotation.z, active ? scanning : resting, 6, delta)
-    }
+function Cartridge({ index, exploded }: { index: number; exploded: boolean }) {
+  const group = useRef<THREE.Group>(null)
+  const item = modules[index]
+  const baseY = 1.45 - index * .58
+  const baseX = index % 2 === 0 ? -.34 : .34
+
+  useFrame((_, delta) => {
+    if (!group.current) return
+    const spread = exploded ? (index % 2 === 0 ? -.78 : .78) : baseX
+    const depth = exploded ? (index - 2.5) * .24 : 0
+    group.current.position.x = THREE.MathUtils.damp(group.current.position.x, spread, 5, delta)
+    group.current.position.z = THREE.MathUtils.damp(group.current.position.z, depth, 5, delta)
+    group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, exploded ? (index % 2 === 0 ? -.16 : .16) : 0, 5, delta)
   })
 
-  return <Float speed={reducedMotion ? 0 : 1.25} rotationIntensity={reducedMotion ? 0 : .08} floatIntensity={reducedMotion ? 0 : .16}>
-    <group
-      ref={rig}
-      position={[0, -.15, 0]}
-      rotation={[0, -.18, 0]}
-      onClick={(event) => { event.stopPropagation(); onActivate() }}
-      onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer' }}
-      onPointerOut={() => { document.body.style.cursor = '' }}
-    >
-      <group position={[0, -.7, 0]}>
-        <RoundedBox args={[1.5, 1.18, .88]} radius={.22} smoothness={4}>
-          <meshStandardMaterial color={bone} roughness={.7} metalness={.12} />
-        </RoundedBox>
-        <RoundedBox args={[1.04, .65, .94]} radius={.14} smoothness={4} position={[.12, .08, .02]}>
-          <meshStandardMaterial color={orange} roughness={.55} metalness={.18} />
-        </RoundedBox>
-        <mesh position={[-.42, -.28, .48]}><boxGeometry args={[.3, .12, .03]} /><meshStandardMaterial color={dark} /></mesh>
-        {[-1, 1].map((side) => <group ref={side === 1 ? rightArm : undefined} key={side} position={[side * .93, .1, 0]} rotation={[0, 0, side * -.18]}>
-          <mesh><sphereGeometry args={[.23, 20, 20]} /><meshStandardMaterial color={dark} roughness={.6} /></mesh>
-          <mesh position={[side * .08, -.52, 0]}><capsuleGeometry args={[.12, .62, 6, 12]} /><meshStandardMaterial color={bone} roughness={.7} /></mesh>
-          <mesh position={[side * .12, -.96, .02]}><sphereGeometry args={[.17, 16, 16]} /><meshStandardMaterial color={orange} /></mesh>
-        </group>)}
-      </group>
-      <mesh position={[0, .02, 0]}><cylinderGeometry args={[.25, .31, .36, 24]} /><meshStandardMaterial color={dark} metalness={.5} roughness={.35} /></mesh>
-      <group ref={head} position={[0, .6, 0]}>
-        <RoundedBox args={[1.62, .92, 1.03]} radius={.22} smoothness={5}>
-          <meshStandardMaterial color={bone} roughness={.6} metalness={.16} />
-        </RoundedBox>
-        <RoundedBox args={[.98, .63, .08]} radius={.15} smoothness={4} position={[.22, -.02, .54]}>
-          <meshStandardMaterial color={dark} metalness={.6} roughness={.32} />
-        </RoundedBox>
-        <mesh ref={lens} position={[.22, -.02, .61]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[.25, .29, .16, 32]} />
-          <meshPhysicalMaterial color={blue} roughness={.08} metalness={.3} clearcoat={1} emissive={blue} emissiveIntensity={.18} />
-        </mesh>
-        <mesh position={[-.67, .1, .52]}><boxGeometry args={[.08, .4, .07]} /><meshStandardMaterial color={orange} /></mesh>
-      </group>
-      {[-1, 1].map((side) => <group key={`leg-${side}`} position={[side * .45, -1.58, .02]}>
-        <mesh><capsuleGeometry args={[.18, .52, 8, 16]} /><meshStandardMaterial color={dark} /></mesh>
-        <RoundedBox args={[.72, .32, .95]} radius={.13} smoothness={4} position={[side * .05, -.54, .14]}>
-          <meshStandardMaterial color={side === 1 ? orange : bone} roughness={.68} />
-        </RoundedBox>
-      </group>)}
-    </group>
-  </Float>
+  return <group ref={group} position={[baseX, baseY, 0]}>
+    <RoundedBox args={[2.35, .48, .58]} radius={.1} smoothness={5}>
+      <meshStandardMaterial color={item.color} metalness={item.color === graphite ? .65 : .28} roughness={item.color === graphite ? .28 : .48} />
+    </RoundedBox>
+    <mesh position={[-.78, 0, .305]}><boxGeometry args={[.52, .12, .025]} /><meshStandardMaterial color={item.accent} emissive={item.accent} emissiveIntensity={.12} /></mesh>
+    <mesh position={[.75, 0, .31]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[.07, .07, .035, 20]} /><meshStandardMaterial color={index === 4 ? orange : cobalt} emissive={index === 4 ? orange : cobalt} emissiveIntensity={.55} /></mesh>
+    {[-1, 1].map(side => <mesh key={side} position={[side * 1.24, 0, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[.12, .12, .16, 16]} /><meshStandardMaterial color={graphite} metalness={.75} roughness={.22} /></mesh>)}
+  </group>
+}
+
+function SystemCore({ exploded, reducedMotion, onToggle }: { exploded: boolean; reducedMotion: boolean; onToggle: () => void }) {
+  const rig = useRef<THREE.Group>(null)
+  const ring = useRef<THREE.Mesh>(null)
+  const pulse = useRef<THREE.Mesh>(null)
+  const cables = useMemo(() => [
+    new THREE.CatmullRomCurve3([new THREE.Vector3(-1.8, 1.6, -.3), new THREE.Vector3(-2.15, .5, -.15), new THREE.Vector3(-1.7, -1.55, .1)]),
+    new THREE.CatmullRomCurve3([new THREE.Vector3(1.75, 1.5, -.25), new THREE.Vector3(2.12, .2, .05), new THREE.Vector3(1.7, -1.5, .2)]),
+  ], [])
+
+  useFrame((state, delta) => {
+    if (!rig.current || !ring.current || !pulse.current) return
+    if (!reducedMotion) ring.current.rotation.z += delta * .08
+    rig.current.rotation.z = THREE.MathUtils.damp(rig.current.rotation.z, exploded ? -.025 : 0, 4, delta)
+    const targetScale = exploded ? 1.18 : reducedMotion ? 1 : 1 + Math.sin(state.clock.elapsedTime * 1.6) * .025
+    pulse.current.scale.setScalar(THREE.MathUtils.damp(pulse.current.scale.x, targetScale, 5, delta))
+  })
+
+  return <group
+    ref={rig}
+    onClick={(event) => { event.stopPropagation(); onToggle() }}
+    onPointerOver={(event) => { event.stopPropagation(); document.body.style.cursor = 'pointer' }}
+    onPointerOut={() => { document.body.style.cursor = '' }}
+  >
+    <mesh ref={ring} position={[0, 0, -.62]}><torusGeometry args={[2.18, .045, 10, 96]} /><meshStandardMaterial color={cobalt} metalness={.65} roughness={.25} /></mesh>
+    <mesh position={[0, 0, -.64]}><torusGeometry args={[1.72, .018, 8, 96]} /><meshStandardMaterial color={orange} emissive={orange} emissiveIntensity={.35} /></mesh>
+    <RoundedBox args={[.34, 4.05, .38]} radius={.12} smoothness={5} position={[0, 0, -.05]}>
+      <meshStandardMaterial color={graphite} metalness={.72} roughness={.24} />
+    </RoundedBox>
+    {modules.map((_, index) => <Cartridge key={index} index={index} exploded={exploded} />)}
+    <mesh ref={pulse} position={[0, .02, .62]} rotation={[Math.PI / 2, 0, 0]}>
+      <cylinderGeometry args={[.33, .38, .24, 40]} />
+      <meshPhysicalMaterial color={orange} emissive={orange} emissiveIntensity={.6} metalness={.25} roughness={.18} clearcoat={1} />
+    </mesh>
+    {cables.map((curve, index) => <mesh key={index}><tubeGeometry args={[curve, 40, .025, 8, false]} /><meshStandardMaterial color={index ? cobalt : orange} emissive={index ? cobalt : orange} emissiveIntensity={.28} /></mesh>)}
+    {[[-2.18, 0], [2.18, 0], [0, 2.18], [0, -2.18]].map(([x, y], index) => <mesh key={index} position={[x, y, -.58]}><sphereGeometry args={[.09, 18, 18]} /><meshStandardMaterial color={index % 2 ? orange : bone} metalness={.45} /></mesh>)}
+  </group>
 }
 
 export function ScoutScene({ reducedMotion = false }: { reducedMotion?: boolean }) {
-  const [active, setActive] = useState(false)
-  const timer = useRef<number | undefined>(undefined)
-  const activate = () => {
-    setActive(true)
-    window.clearTimeout(timer.current)
-    timer.current = window.setTimeout(() => setActive(false), 1800)
-  }
-
-  return <div className={`scout-stage ${active ? 'is-scanning' : ''}`} aria-label="Interactive 3D model of Scout-01. Drag to rotate and click the robot to scan.">
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, .1, 6.2], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
-      <ambientLight intensity={1.8} />
-      <directionalLight position={[-3, 5, 5]} intensity={3.2} color="#fff4dc" />
-      <directionalLight position={[4, 1, 2]} intensity={2.2} color={blue} />
-      <Scout active={active} onActivate={activate} reducedMotion={reducedMotion} />
-      <ContactShadows position={[0, -2.33, 0]} opacity={.32} scale={5} blur={2.6} far={4} />
-      <OrbitControls makeDefault enablePan={false} enableZoom={false} minPolarAngle={Math.PI * .36} maxPolarAngle={Math.PI * .64} minAzimuthAngle={-Math.PI * .42} maxAzimuthAngle={Math.PI * .42} rotateSpeed={.65} />
+  const [exploded, setExploded] = useState(false)
+  return <div className={`scout-stage ${exploded ? 'is-scanning' : ''}`} aria-label="Interactive 3D system core. Drag to rotate and click to separate or assemble its layers.">
+    <Canvas dpr={[1, 1.5]} camera={{ position: [0, .05, 7.4], fov: 39 }} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}>
+      <ambientLight intensity={1.6} />
+      <hemisphereLight args={['#fff4df', '#2b302d', 2.1]} />
+      <directionalLight position={[-4, 7, 6]} intensity={4.1} color="#fff0d0" />
+      <directionalLight position={[5, 1, 4]} intensity={2.2} color={cobalt} />
+      <SystemCore exploded={exploded} reducedMotion={reducedMotion} onToggle={() => setExploded(value => !value)} />
+      <ContactShadows position={[0, -2.36, 0]} opacity={.35} scale={6} blur={2.4} far={5} />
+      <OrbitControls makeDefault enablePan={false} enableZoom={false} minPolarAngle={Math.PI * .3} maxPolarAngle={Math.PI * .7} minAzimuthAngle={-Math.PI * .8} maxAzimuthAngle={Math.PI * .8} rotateSpeed={.7} target={[0, 0, 0]} />
     </Canvas>
     <div className="scan-line" aria-hidden="true" />
     <span className="target-corner tl" /><span className="target-corner tr" /><span className="target-corner bl" /><span className="target-corner br" />
-    <button className="scan-trigger" type="button" onClick={activate}>{active ? 'SCANNING…' : 'CLICK TO SCAN'}</button>
-    <div className="scout-readout"><span>SCOUT–01</span><strong>{active ? 'TARGET LOCK / ACQUIRED' : 'DRAG TO ROTATE / CLICK TO SCAN'}</strong></div>
+    <button className="scan-trigger" type="button" onClick={() => setExploded(value => !value)}>{exploded ? 'ASSEMBLE CORE' : 'EXPLODE SYSTEM'}</button>
+    <div className="scout-readout"><span>SYSTEM CORE / 01</span><strong>{exploded ? 'LAYERS / EXPOSED' : 'DRAG TO ROTATE / CLICK TO EXPLODE'}</strong></div>
   </div>
 }

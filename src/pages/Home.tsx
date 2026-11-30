@@ -14,7 +14,7 @@ export function Home() {
       <div className="hero-copy">
         <motion.div className="kicker" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .5 }}><span>FIELD NOTE / 001</span><span>30 NOV 2026</span></motion.div>
         <motion.h1 initial={{ opacity: 0, y: 35 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .8, ease: [.2, .7, .2, 1] }}>
-          I build systems<br />that <em>see</em>, reason<br />and survive reality.
+          I build systems<br />that <em>reason</em>, connect<br />and survive reality.
         </motion.h1>
         <motion.p className="hero-deck" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .25, duration: .7 }}>AI and software engineer working across computer vision, production ML, and the backend infrastructure that makes models useful.</motion.p>
         <motion.div className="hero-actions" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: .4 }}>
@@ -24,8 +24,8 @@ export function Home() {
         <div className="hero-foot"><span>FAST NUCES · CS ’27</span><span>Karachi, Pakistan</span></div>
       </div>
       <motion.div className="hero-visual" initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .2, duration: .9 }}>
-        <div className="visual-label"><span>LIVE SUBJECT</span><b>CV–READY</b></div>
-        <Suspense fallback={<img className="scout-fallback" src="/scout-01.png" alt="Scout-01, a mechanical computer vision field robot" />}><ScoutScene reducedMotion={Boolean(reduced)} /></Suspense>
+        <div className="visual-label"><span>LIVE SYSTEM</span><b>FULL–STACK</b></div>
+        <Suspense fallback={<div className="core-loading" role="status">ASSEMBLING SYSTEM CORE…</div>}><ScoutScene reducedMotion={Boolean(reduced)} /></Suspense>
         <div className="axis x">X / 04.22</div><div className="axis y">Y / 17.08</div>
       </motion.div>
     </section>
