@@ -30,10 +30,28 @@ export function Home() {
       </motion.div>
     </section>
 
-    <motion.figure className="identity-plate shell" {...reveal}>
-      <div className="plate-caption"><span>IDENTITY PLATE / SZ–001</span><strong>ENGINEER PROFILE</strong><p>The field-lab artwork now lives in the portfolio—not just inside link previews.</p></div>
-      <div className="plate-image"><img src="/og-image.png" loading="lazy" alt="Saad Zaidi AI and software engineer field note featuring the Scout-01 inspection robot" /></div>
-    </motion.figure>
+    <motion.section className="system-plate shell" {...reveal} aria-labelledby="system-title">
+      <div className="system-caption">
+        <span>OPERATING MODEL / 001</span>
+        <strong id="system-title">THE WHOLE SYSTEM</strong>
+        <p>A model becomes useful when the product, data, infrastructure, and feedback loop work together.</p>
+        <div className="system-legend"><i /> LIVE PATH <i /> ASYNC PATH</div>
+      </div>
+      <div className="topology" aria-label="System topology from user interface through API, model runtime, background queue, database, and monitoring">
+        <div className="topology-grid" aria-hidden="true" />
+        <div className="topology-node node-client"><small>01 / INPUT</small><b>INTERFACE</b><span>React · WhatsApp · video</span></div>
+        <div className="topology-node node-api"><small>02 / CONTROL</small><b>API</b><span>Auth · validation · routing</span></div>
+        <div className="topology-node node-model"><small>03 / INTELLIGENCE</small><b>MODEL RUNTIME</b><span>Vision · ML · LLM</span></div>
+        <div className="topology-node node-queue"><small>04 / ASYNC</small><b>JOB QUEUE</b><span>Schedules · retries · workers</span></div>
+        <div className="topology-node node-data"><small>05 / MEMORY</small><b>POSTGRES</b><span>State · events · migrations</span></div>
+        <div className="topology-node node-observe"><small>06 / FEEDBACK</small><b>OBSERVABILITY</b><span>Tests · logs · explanations</span></div>
+        <svg className="topology-lines" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M175 120H390" /><path d="M570 120H800" /><path d="M480 185V360" />
+          <path className="async" d="M390 400H220V480H405" /><path className="async" d="M575 400H800V480H590" />
+          <circle className="signal s1" r="6" cx="175" cy="120" /><circle className="signal s2" r="6" cx="480" cy="185" />
+        </svg>
+      </div>
+    </motion.section>
 
     <section className="manifesto shell" aria-label="Engineering approach">
       <p>MODEL OUTPUT IS ONLY THE START.</p>

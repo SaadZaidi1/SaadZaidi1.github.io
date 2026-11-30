@@ -74,14 +74,21 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--blue); outline-
 .scan-trigger:hover, .is-scanning .scan-trigger { background: var(--orange); color: white; border-color: var(--orange); transform: translateY(-2px); }
 .axis { position: absolute; z-index: 5; font: 500 .53rem var(--mono); color: var(--muted); }.axis.x { right: 1rem; top: 50%; transform: rotate(90deg) translateX(50%); }.axis.y { left: 1rem; top: 50%; transform: rotate(-90deg) translateX(-50%); }
 
-.identity-plate { margin-block: clamp(2rem, 5vw, 5rem); display: grid; grid-template-columns: .3fr 1.7fr; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
-.plate-caption { padding: 1.5rem; display: flex; flex-direction: column; min-height: 300px; }
-.plate-caption span, .plate-caption strong { font: 600 .6rem var(--mono); letter-spacing: .07em; }
-.plate-caption strong { color: #ff8b62; margin-top: .55rem; }
-.plate-caption p { margin: auto 0 0; max-width: 16rem; color: #c7c4bc; line-height: 1.5; }
-.plate-image { overflow: hidden; border-left: 1px solid #555a55; }
-.plate-image img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-.identity-plate:hover .plate-image img { transform: scale(1.025); }
+.system-plate { margin-block: clamp(2rem, 5vw, 5rem); display: grid; grid-template-columns: .34fr 1.66fr; border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+.system-caption { padding: 1.5rem; display: flex; flex-direction: column; min-height: 560px; border-right: 1px solid #555a55; }
+.system-caption > span, .system-caption > strong { font: 600 .6rem var(--mono); letter-spacing: .07em; }
+.system-caption > strong { color: #ff8b62; margin-top: .55rem; }
+.system-caption > p { margin: auto 0 2rem; max-width: 17rem; color: #c7c4bc; line-height: 1.5; }
+.system-legend { display: flex; flex-wrap: wrap; gap: .7rem; align-items: center; font: 500 .51rem var(--mono); color: #a9aea8; }
+.system-legend i { width: 18px; height: 2px; background: var(--orange); }.system-legend i:nth-of-type(2) { background: transparent; border-top: 2px dashed var(--blue); }
+.topology { position: relative; min-height: 560px; overflow: hidden; }
+.topology-grid { position: absolute; inset: 0; opacity: .22; background-image: linear-gradient(#697069 1px,transparent 1px),linear-gradient(90deg,#697069 1px,transparent 1px); background-size: 44px 44px; }
+.topology-node { position: absolute; z-index: 2; width: 180px; min-height: 105px; padding: .85rem; display: flex; flex-direction: column; border: 1px solid #727872; background: #1f2320; transition: border-color .2s, background .2s, transform .2s; }
+.topology-node:hover { border-color: var(--orange); background: #282c29; transform: translateY(-4px); }
+.topology-node small { font: 500 .5rem var(--mono); color: #9ba09b; }.topology-node b { font: 700 1rem var(--display); margin: .55rem 0 auto; }.topology-node span { font: 400 .52rem var(--mono); color: #c7cbc6; }
+.node-client { left: 7%; top: 12%; }.node-api { left: 40%; top: 12%; border-color: var(--orange); }.node-model { right: 7%; top: 12%; }.node-queue { left: 40%; top: 53%; }.node-data { left: 10%; bottom: 7%; }.node-observe { right: 10%; bottom: 7%; border-color: var(--blue); }
+.topology-lines { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; overflow: visible; }.topology-lines path { fill: none; stroke: var(--orange); stroke-width: 2; vector-effect: non-scaling-stroke; }.topology-lines path.async { stroke: var(--blue); stroke-dasharray: 8 7; }.topology-lines .signal { fill: var(--paper); filter: drop-shadow(0 0 5px var(--orange)); }.topology-lines .s1 { animation: signal-x 4s linear infinite; }.topology-lines .s2 { animation: signal-y 3.2s linear infinite .7s; }
+@keyframes signal-x { from { transform: translateX(0); } to { transform: translateX(625px); } }@keyframes signal-y { from { transform: translateY(0); } to { transform: translateY(295px); } }
 
 .manifesto { display: grid; grid-template-columns: .6fr 1.4fr; padding: clamp(4rem, 8vw, 8rem) clamp(1rem, 4vw, 4rem); border-inline: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .manifesto > p { margin: .6rem 0; font: 600 .62rem var(--mono); letter-spacing: .06em; color: var(--orange); }
@@ -130,7 +137,7 @@ footer { display: flex; justify-content: space-between; padding-block: 2rem; fon
 @media (max-width: 680px) {
   .shell, .site-header { width: calc(100% - 32px); }.site-header { height: 72px; }.availability { font-size: .58rem; }
   .hero { width: 100%; border-inline: 0; }.hero-copy { min-height: calc(100svh - 72px); padding: 3rem 1rem 1.5rem; }.hero h1 { font-size: clamp(3.05rem, 15vw, 5rem); }.kicker span:last-child { display: none; }.hero-deck { font-size: 1rem; }.hero-actions { align-items: stretch; flex-direction: column; gap: .8rem; }.button { width: 100%; }.button.text { width: auto; align-self: flex-start; }.hero-foot { font-size: .5rem; }.hero-visual { min-height: 590px; }
-  .identity-plate { width: 100%; grid-template-columns: 1fr; margin-block: 1rem 3rem; border-inline: 0; }.plate-caption { min-height: 160px; }.plate-image { border-left: 0; border-top: 1px solid #555a55; min-height: 310px; }.plate-image img { object-position: 64% center; }
+  .system-plate { width: 100%; grid-template-columns: 1fr; margin-block: 1rem 3rem; border-inline: 0; }.system-caption { min-height: 220px; border-right: 0; border-bottom: 1px solid #555a55; }.topology { min-height: 700px; }.topology-node { width: 150px; }.node-client { left: 5%; top: 6%; }.node-api { right: 5%; left: auto; top: 6%; }.node-model { right: 5%; top: 34%; }.node-queue { left: 5%; top: 34%; }.node-data { left: 5%; bottom: 7%; }.node-observe { right: 5%; bottom: 7%; }.topology-lines { opacity: .55; }
   .manifesto { width: 100%; grid-template-columns: 1fr; gap: 2rem; padding-inline: 1.5rem; }.manifesto > div { font-size: 2rem; }
   .section-heading { display: block; }.section-heading > span { display: block; margin-bottom: 1.5rem; }.section-heading h2 { margin-bottom: 1.5rem; }
   .project-card { grid-template-columns: 1fr; gap: 1.5rem; min-height: 0; padding: 2rem 0; }.project-index { flex-direction: row; }.project-main h3 { font-size: 2.8rem; }.project-main > p:not(.mono) { font-size: 1rem; }.project-proof { grid-column: 1; display: grid; }.project-proof .case-link { margin-left: 0; }.project-card:hover { padding-inline: 1rem; }
