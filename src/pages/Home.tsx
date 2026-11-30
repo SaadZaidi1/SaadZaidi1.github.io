@@ -1,14 +1,11 @@
-import { lazy, Suspense } from 'react'
-import { motion, useReducedMotion } from 'motion/react'
+import { motion } from 'motion/react'
 import { Link } from 'react-router-dom'
 import { capabilities, experience, projects } from '../data'
-
-const ScoutScene = lazy(() => import('../components/ScoutScene').then(m => ({ default: m.ScoutScene })))
+import { ProofReel } from '../components/ProofReel'
 
 const reveal = { initial: { opacity: 0, y: 28 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, margin: '-8%' }, transition: { duration: .65, ease: [.2, .7, .2, 1] as const } }
 
 export function Home() {
-  const reduced = useReducedMotion()
   return <main id="main">
     <section className="hero shell">
       <div className="hero-copy">
@@ -24,9 +21,7 @@ export function Home() {
         <div className="hero-foot"><span>FAST NUCES · CS ’27</span><span>Karachi, Pakistan</span></div>
       </div>
       <motion.div className="hero-visual" initial={{ opacity: 0, scale: .97 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: .2, duration: .9 }}>
-        <div className="visual-label"><span>LIVE SYSTEM</span><b>FULL–STACK</b></div>
-        <Suspense fallback={<div className="core-loading" role="status">ASSEMBLING SYSTEM CORE…</div>}><ScoutScene reducedMotion={Boolean(reduced)} /></Suspense>
-        <div className="axis x">X / 04.22</div><div className="axis y">Y / 17.08</div>
+        <ProofReel />
       </motion.div>
     </section>
 
